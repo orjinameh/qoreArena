@@ -39,9 +39,12 @@ Mobile: ![Lobby mobile](./submission/screenshots/lobby-mobile.png)
 
 ## Demo
 
-- **Video**: [submission/demo.webm](./submission/demo.webm)
+- **Video (MP4)**: [submission/demo.mp4](./submission/demo.mp4)
+- **Video (WebM)**: [submission/demo.webm](./submission/demo.webm)
 - **Script/captions**: [submission/DEMO_SCRIPT.md](./submission/DEMO_SCRIPT.md)
 - **Social copy**: [submission/X_POSTS.md](./submission/X_POSTS.md)
+
+> The demo includes voiceover narration and on-screen captions covering the real on-chain flow.
 
 ## How it works
 

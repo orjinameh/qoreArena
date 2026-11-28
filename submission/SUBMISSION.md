@@ -28,9 +28,11 @@ See [PROOF.md](./PROOF.md) for full tx/match details.
 ## Demo Materials
 
 - Screenshots: [screenshots/lobby.png](./screenshots/lobby.png), [screenshots/board.png](./screenshots/board.png), [screenshots/result.png](./screenshots/result.png), [screenshots/lobby-mobile.png](./screenshots/lobby-mobile.png)
-- Demo video: [demo.webm](./demo.webm)
+- Demo video: [demo.mp4](./demo.mp4) / [demo.webm](./demo.webm)
 - Demo script: [DEMO_SCRIPT.md](./DEMO_SCRIPT.md)
 - X posts: [X_POSTS.md](./X_POSTS.md)
+
+The demo video includes AI voiceover narration and on-screen captions explaining the real on-chain create/join/fire/reveal flow.
 
 ## How to Run
 
