@@ -39,8 +39,8 @@ Mobile: ![Lobby mobile](./submission/screenshots/lobby-mobile.png)
 
 ## Demo
 
-- **Video (MP4)**: [submission/demo.mp4](./submission/demo.mp4)
-- **Video (WebM)**: [submission/demo.webm](./submission/demo.webm)
+- **Hosted video (YouTube, ~51 s)**: https://youtu.be/brUpifVTpDc
+- **Source files**: [submission/demo.mp4](./submission/demo.mp4) · [submission/demo.webm](./submission/demo.webm)
 - **Script/captions**: [submission/DEMO_SCRIPT.md](./submission/DEMO_SCRIPT.md)
 - **Social copy**: [submission/X_POSTS.md](./submission/X_POSTS.md)
 

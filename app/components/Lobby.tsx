@@ -37,8 +37,9 @@ export function Lobby() {
         <p className="mt-8 max-w-xl text-base leading-7 text-[var(--muted)]">
           Each player hides one secret square on a 16-square board and puts in the same stake. Take turns firing. When you guess right, you win.
         </p>
-        <div className="mt-8">
-          <Link href="/result?id=9" className="mono inline-flex rounded-full bg-[var(--ink)] px-5 py-3 text-[11px] uppercase tracking-[0.2em] text-[var(--bg)] transition-transform duration-200 hover:scale-[1.02]">See a finished match</Link>
+        <div className="mt-8 flex flex-wrap gap-3">
+          <Link href="/replay" className="mono inline-flex rounded-full bg-[var(--ink)] px-5 py-3 text-[11px] uppercase tracking-[0.2em] text-[var(--bg)] transition-transform duration-200 hover:scale-[1.02]">Replay a settled duel</Link>
+          <Link href="/result?id=9" className="mono inline-flex rounded-full bg-[var(--soft)] px-5 py-3 text-[11px] uppercase tracking-[0.2em] text-[var(--ink)] transition-transform duration-200 hover:scale-[1.02]">See the result</Link>
         </div>
         <div className="mt-10 grid gap-4 sm:grid-cols-3 max-w-3xl">
           <Step n="1" title="Create or join" text="Start a match with a stake, or join one waiting for an opponent." />

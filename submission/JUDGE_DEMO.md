@@ -8,6 +8,7 @@ Live deployment: **https://qore-arena.vercel.app**. Three screens:
 
 - `/` — lobby: live match count, open seats, in-progress matches, **Refresh** button.
 - `/board?id=9` — 16-cell board for a finished match, with fired cells and on-chain state.
+- `/replay` — **key-free interactive walkthrough**: step through Create → Join → Fire → Reveal; each step shows the real receipt (status, block, gas) and an explorer link.
 - `/result?id=9` — winner, payout and settlement from chain events.
 
 If the app is down, run it locally instead:
