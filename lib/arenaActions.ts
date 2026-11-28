@@ -7,7 +7,7 @@ export const CHAIN_STR = "qorechain-diana";
 
 export type PlayerAccount = { evm: Hex; pqcSecretKey: Uint8Array };
 
-function msgBytes(matchId: bigint, player: Hex, action: string, params: Hex, n: bigint): Hex {
+export function msgBytes(matchId: bigint, player: Hex, action: string, params: Hex, n: bigint): Hex {
   const msgData = encodeAbiParameters(parseAbiParameters("string, address, uint256, address, string, bytes, uint256"), [CHAIN_STR, ARENA_ADDRESS, matchId, player, action, params, n]);
   const prefix = new TextEncoder().encode("qorechain-msg-v1|qorechain-diana|arena|");
   return concat([toHex(prefix), msgData]);

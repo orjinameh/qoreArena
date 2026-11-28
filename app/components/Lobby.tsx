@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { fetchLobby, formatQor, short, statusLabel, type MatchView } from "../../lib/arena";
 import { ActionPanel } from "./ActionPanel";
 import { Shell } from "./Shell";
@@ -71,6 +72,10 @@ export function Lobby() {
                     <Row label="Stake" value={formatQor(m.stake)} />
                     <Row label="Creator" value={short(m.creator)} />
                     <Row label={open ? "Joiner" : m.status === 1 ? "Turn" : "Joiner"} value={open ? "Open seat" : m.status === 1 ? short(m.turn) : short(m.joiner)} />
+                  </div>
+                  <div className="mt-6 flex gap-3">
+                    <Link href={`/board?id=${m.id.toString()}`} className="mono rounded-full bg-[var(--ink)] px-4 py-2 text-[11px] uppercase tracking-[0.18em] text-[var(--bg)] transition-transform duration-200 hover:scale-[1.02]">Play</Link>
+                    <Link href={`/result?id=${m.id.toString()}`} className="mono rounded-full bg-[var(--bg)] px-4 py-2 text-[11px] uppercase tracking-[0.18em] text-[var(--ink)] transition-transform duration-200 hover:scale-[1.02]">Result</Link>
                   </div>
                 </article>
               );

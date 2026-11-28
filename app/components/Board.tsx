@@ -1,11 +1,14 @@
 "use client";
 import { useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { MAX_CELLS, fetchFiredCells, fetchMatch, formatQor, short, statusLabel, type MatchView, ZERO } from "../../lib/arena";
 import { ActionPanel } from "./ActionPanel";
 import { Shell } from "./Shell";
 
 export function Board() {
-  const [matchIdInput, setMatchIdInput] = useState("0");
+  const params = useSearchParams();
+  const initialId = params.get("id") ?? "0";
+  const [matchIdInput, setMatchIdInput] = useState(initialId);
   const [match, setMatch] = useState<MatchView | null>(null);
   const [firedByCreator, setFiredByCreator] = useState<boolean[] | null>(null);
   const [firedByJoiner, setFiredByJoiner] = useState<boolean[] | null>(null);
@@ -29,7 +32,7 @@ export function Board() {
     } finally { setLoading(false); }
   }
 
-  useEffect(() => { load("0"); }, []);
+  useEffect(() => { load(initialId); }, [initialId]);
   const active = match ? (match.turn.toLowerCase() === match.creator.toLowerCase() ? "Creator" : "Joiner") : "";
 
   return (

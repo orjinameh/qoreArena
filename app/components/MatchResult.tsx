@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { ZERO, fetchMatchResult, formatQor, short, statusLabel } from "../../lib/arena";
 import { Shell } from "./Shell";
 
@@ -11,7 +12,9 @@ type ResultState =
   | { kind: "ready"; matchId: string; match: NonNullable<Awaited<ReturnType<typeof fetchMatchResult>>["match"]>; finished: FinishedView | null; winnerCredit: bigint | null };
 
 export function MatchResult() {
-  const [matchIdInput, setMatchIdInput] = useState("0");
+  const params = useSearchParams();
+  const initialId = params.get("id") ?? "0";
+  const [matchIdInput, setMatchIdInput] = useState(initialId);
   const [state, setState] = useState<ResultState>({ kind: "loading" });
 
   async function load(idStr = matchIdInput) {
@@ -24,7 +27,7 @@ export function MatchResult() {
     } catch (e) { setState({ kind: "error", message: e instanceof Error ? e.message : String(e) }); }
   }
 
-  useEffect(() => { load("0"); }, []);
+  useEffect(() => { load(initialId); }, [initialId]);
 
   return (
     <Shell active="result">

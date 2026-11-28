@@ -87,7 +87,7 @@ function loadAccount() {
       </div>
 
       {busy && <div className="mt-6 flex items-center gap-3 mono text-[11px] uppercase tracking-[0.2em] opacity-70"><span className="inline-block h-3 w-3 animate-spin rounded-full border border-[var(--bg)] border-t-transparent" />Submitting {busy}</div>}
-      {msg && <p className="mt-6 rounded-[16px] bg-[color-mix(in_srgb,var(--bg)_10%,transparent)] p-4 mono text-xs break-all">{msg}</p>}
+      {msg && <p className="mt-6 rounded-[16px] bg-[color-mix(in_srgb,var(--bg)_10%,transparent)] p-4 mono text-xs break-all">{msg} {msg.startsWith("tx:") && <a href={`https://diana-explorer.qorechain.com/tx/${msg.replace("tx: ","")}`} target="_blank" rel="noreferrer" className="underline opacity-80 hover:opacity-100">View</a>}</p>}
       {err && <p className="mt-6 rounded-[16px] bg-[#8b2e2e] p-4 mono text-xs break-all text-[var(--bg)]">{err}</p>}
     </section>
   );
