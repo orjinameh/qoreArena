@@ -1,15 +1,22 @@
 "use client";
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { EXPLORER, fetchSignedTrace, short, type SignedStep } from "../../lib/arena";
+import { EXPLORER, fetchSignedTrace, MAX_CELLS, short, type SignedStep } from "../../lib/arena";
 import { Shell } from "../components/Shell";
+
+const pad = (n: number) => String(n).padStart(2, "0");
+const recordedCell = (s: SignedStep) => {
+  const v = s.params.find((p) => p.label === "Cell")?.value;
+  return v === undefined ? null : Number(v);
+};
 
 export default function GuidedPage() {
   const [steps, setSteps] = useState<SignedStep[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [index, setIndex] = useState(0);
-  const [draft, setDraft] = useState("");
+  const [choice, setChoice] = useState<number | null>(null);
+  const [note, setNote] = useState<string | null>(null);
   const [submitted, setSubmitted] = useState(false);
 
   useEffect(() => {
@@ -18,7 +25,7 @@ export default function GuidedPage() {
       setLoading(true); setError(null);
       try {
         const trace = await fetchSignedTrace();
-        if (alive) { setSteps(trace); setDraft(expected(trace[0])); }
+        if (alive) setSteps(trace);
       } catch (e) {
         if (alive) { setError(e instanceof Error ? e.message : String(e)); setSteps(null); }
       } finally { if (alive) setLoading(false); }
@@ -27,13 +34,21 @@ export default function GuidedPage() {
   }, []);
 
   const step = steps?.[index];
-  const value = step ? expected(step) : "";
+  const cell = step ? recordedCell(step) : null;
+  const reveal = step?.fn === "reveal";
+  const locked = cell !== null;
+
+  function select(c: number) {
+    if (!step || submitted) return;
+    if (locked && c !== cell) { setNote("That is not the square in the recorded move."); return; }
+    setChoice(c); setNote(null);
+  }
 
   function next() {
     if (!steps) return;
     const i = index + 1;
     if (i >= steps.length) return;
-    setIndex(i); setDraft(expected(steps[i])); setSubmitted(false);
+    setIndex(i); setChoice(null); setNote(null); setSubmitted(false);
   }
 
   return (
@@ -44,7 +59,7 @@ export default function GuidedPage() {
           Play the recorded duel.
         </h1>
         <p className="mt-8 max-w-xl text-base leading-7 text-[var(--muted)]">
-          Match 9, one move at a time. The values are locked to what actually happened — you can type, but only the recorded move is accepted.
+          Match 9, one move at a time. Choose a square — the recorded moves only accept the square that was actually played.
         </p>
       </section>
 
@@ -63,7 +78,11 @@ export default function GuidedPage() {
           <div className="mt-8 grid gap-4 lg:grid-cols-[280px_1fr]">
             <div>
               <h2 className="text-4xl font-medium leading-none tracking-[-0.04em]">{step.fn}()</h2>
-              <p className="mt-4 max-w-xs text-sm leading-6 opacity-70">A recorded action from the finished match. The keyed player&apos;s signature is already on chain.</p>
+              <p className="mt-4 max-w-xs text-sm leading-6 opacity-70">
+                {locked
+                  ? reveal ? "The defender confirms the recorded shot." : "Fire at the square that was actually played."
+                  : "Pick a secret square. It stays hidden in the Merkle root."}
+              </p>
               <div className="mono mt-6 space-y-2 text-xs opacity-60">
                 <p>KEYED {short(step.player)}</p>
                 <p>SUBMITTED {short(step.from)}</p>
@@ -71,23 +90,46 @@ export default function GuidedPage() {
             </div>
 
             <div className="space-y-5 rounded-[24px] bg-[color-mix(in_srgb,var(--bg)_8%,transparent)] p-6">
-              <label className="block space-y-2">
-                <span className="mono block text-[11px] uppercase tracking-[0.16em] opacity-60">Recorded value</span>
-                <input
-                  value={draft}
-                  onChange={(e) => {
-                    const v = e.target.value;
-                    setDraft(v === value || value.startsWith(v) ? v : value);
-                    setSubmitted(false);
-                  }}
-                  className="mono w-full border-b border-[color-mix(in_srgb,var(--bg)_24%,transparent)] bg-transparent px-0 py-2 text-lg outline-none focus:border-[var(--bg)]"
-                  aria-label="Recorded move"
-                />
-              </label>
-              <p className="mono text-[11px] uppercase tracking-[0.16em] opacity-60">Secret spot stays hidden in the Merkle root</p>
+              <div className="flex items-end justify-between gap-4">
+                <div>
+                  <p className="mono text-[11px] uppercase tracking-[0.16em] opacity-60">{locked ? "Target board" : "Secret square"}</p>
+                  <p className="mono mt-2 text-xs opacity-60">{choice === null ? "No square selected" : `Square ${pad(choice)}`}</p>
+                </div>
+                <p className="mono text-[11px] uppercase tracking-[0.16em] opacity-60">16 cells</p>
+              </div>
+
+              <div className="grid grid-cols-4 gap-2">
+                {Array.from({ length: MAX_CELLS }, (_, c) => {
+                  const selected = choice === c;
+                  const fired = locked && c === cell;
+                  return (
+                    <button
+                      key={c}
+                      onClick={() => select(c)}
+                      disabled={submitted}
+                      aria-label={`Square ${pad(c)}`}
+                      className={`aspect-square rounded-[16px] p-3 text-left transition-all duration-300 ${selected ? "scale-[1.02] bg-[var(--bg)] text-[var(--ink)]" : fired ? "bg-[color-mix(in_srgb,var(--bg)_18%,transparent)] text-[var(--bg)]" : "bg-[color-mix(in_srgb,var(--bg)_6%,transparent)] text-[var(--bg)]"}`}
+                    >
+                      <span className="mono flex h-full flex-col justify-between">
+                        <span className="text-[11px] tracking-[0.08em]">{pad(c)}</span>
+                        <span className="text-[10px] uppercase tracking-[0.14em]">{selected ? "Selected" : fired ? "Fired" : ""}</span>
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              {note && <p className="mono text-[11px] uppercase tracking-[0.16em] opacity-60">{note}</p>}
+
+              {reveal && (
+                <div className="flex gap-3">
+                  <button onClick={() => { setNote("The recorded reveal was a hit."); }} className="mono rounded-full bg-[color-mix(in_srgb,var(--bg)_8%,transparent)] px-4 py-2 text-[11px] uppercase tracking-[0.18em] opacity-60">Miss</button>
+                  <span className="mono rounded-full bg-[var(--bg)] px-4 py-2 text-[11px] uppercase tracking-[0.18em] text-[var(--ink)]">Hit</span>
+                </div>
+              )}
 
               {!submitted ? (
-                <button onClick={() => setSubmitted(true)} disabled={draft !== value} className="mono inline-flex rounded-full bg-[var(--bg)] px-5 py-3 text-[11px] uppercase tracking-[0.18em] text-[var(--ink)] transition-transform duration-200 hover:scale-[1.02] disabled:opacity-30">Sign &amp; submit</button>
+                <button onClick={() => setSubmitted(true)} disabled={choice === null} className="mono inline-flex rounded-full bg-[var(--bg)] px-5 py-3 text-[11px] uppercase tracking-[0.18em] text-[var(--ink)] transition-transform duration-200 hover:scale-[1.02] disabled:opacity-30">Sign &amp; submit</button>
               ) : (
                 <div className="rounded-[16px] bg-[color-mix(in_srgb,var(--bg)_10%,transparent)] p-4">
                   <p className="mono text-[11px] uppercase tracking-[0.18em] opacity-60">{step.status} · block {step.block.toString()} · {step.gas.toString()} gas</p>
@@ -109,13 +151,6 @@ export default function GuidedPage() {
   );
 }
 
-/** The single input is the action's decisive recorded value. */
-function expected(step: SignedStep): string {
-  if (step.fn === "create") return step.params.find((p) => p.label === "Stake")?.value ?? "";
-  if (step.fn === "join") return step.params.find((p) => p.label === "Root")?.value ?? "";
-  if (step.fn === "fire") return step.params.find((p) => p.label === "Cell")?.value ?? "";
-  return step.params.find((p) => p.label === "Hit")?.value ?? "";
-}
 function Block({ label }: { label: string }) {
   return <div className="rounded-[24px] bg-[var(--soft)] p-8"><p className="mono text-[11px] uppercase tracking-[0.24em] text-[var(--muted)]">{label}</p><div className="mt-6 h-1 overflow-hidden rounded-full bg-[color-mix(in_srgb,var(--ink)_10%,transparent)]"><div className="h-full w-1/3 rounded-full bg-[var(--ink)] [animation:load_1.4s_ease-in-out_infinite]" /></div><style>{`@keyframes load{0%{transform:translateX(-120%)}100%{transform:translateX(320%)}}`}</style></div>;
 }
