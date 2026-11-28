@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { encodeAbiParameters, keccak256, parseAbiParameters, type Hex } from "viem";
 import { buildTree, leaf, msgBytes, proofFor } from "../lib/arenaActions.ts";
+import { formatQor, statusLabel } from "../lib/arena.ts";
 
 const player = "0x0000000000000000000000000000000000000001" as Hex;
 const params = encodeAbiParameters(parseAbiParameters("uint256"), [3n]);
@@ -21,4 +22,8 @@ for (let bit = 0; bit < 4; bit++) {
   cur = keccak256((left + right.slice(2)) as Hex);
 }
 assert.equal(cur, root);
+assert.equal(formatQor(1n), "1 wei");
+assert.equal(formatQor(10n ** 12n), "0.000001 QOR");
+assert.equal(formatQor(10n ** 18n), "1 QOR");
+assert.equal(statusLabel(2), "Finished");
 console.log("arenaActions tests ok");

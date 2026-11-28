@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { unifiedAccountFromSeed, isValidRecoveryCode } from "@qorechain/sdk";
 import { parseEther, type Hex } from "viem";
-import { short, statusLabel, type MatchView } from "../../lib/arena";
+import { short, statusLabel, ZERO, type MatchView } from "../../lib/arena";
 import { submitCreate, submitFire, submitJoin, submitReveal, type PlayerAccount } from "../../lib/arenaActions";
 
 type Props = { match: MatchView | null; onDone: () => Promise<void> | void };
@@ -45,6 +45,10 @@ function loadAccount() {
   }
 
   const can = !!account && !busy;
+  const mine = !!account && !!match && account.evm.toLowerCase() === match.turn.toLowerCase();
+  const joinable = !!match && match.status === 0 && match.joiner === ZERO;
+  const firable = !!match && match.status === 1 && !match.pending && mine;
+  const revealable = !!match && match.status === 1 && match.pending && mine;
   return (
     <section className="mt-20 rounded-[32px] bg-[var(--ink)] p-6 text-[var(--bg)] md:p-10">
       <div className="mb-12 grid gap-8 lg:grid-cols-[280px_1fr]">
@@ -71,18 +75,18 @@ function loadAccount() {
           <Field dark label="Your secret spot (0-15)"><input value={target} onChange={e=>setTarget(e.target.value)} className={darkInputCls} /></Field>
           <Btn dark disabled={!can} onClick={() => run("create", () => submitCreate(account!, parseStake(stake), Number(target)))} busy={busy==="create"}>Create</Btn>
         </ActionBlock>
-        <ActionBlock dark title="Join" note={match ? `Match ${match.id.toString()} / ${statusLabel(match.status)}` : "Load a match"}>
+        <ActionBlock dark title="Join" note={joinable ? `Match ${match!.id.toString()} / Waiting` : "No open seat"}>
           <Field dark label="Your secret spot (0-15)"><input value={target} onChange={e=>setTarget(e.target.value)} className={darkInputCls} /></Field>
-          <Btn dark disabled={!can || !match} onClick={() => run("join", () => submitJoin(account!, match!.id, Number(target)))} busy={busy==="join"}>Join</Btn>
+          <Btn dark disabled={!can || !joinable} onClick={() => run("join", () => submitJoin(account!, match!.id, Number(target)))} busy={busy==="join"}>Join</Btn>
         </ActionBlock>
-        <ActionBlock dark title="Fire" note={match ? `Match ${match.id.toString()}` : "Load a match"}>
+        <ActionBlock dark title="Fire" note={match?.status === 1 && !match.pending ? `Match ${match.id.toString()} / ${statusLabel(match.status)}` : "No active shot available"}>
           <Field dark label="Shot (0-15)"><input value={fireCell} onChange={e=>setFireCell(e.target.value)} className={darkInputCls} /></Field>
-          <Btn dark disabled={!can || !match} onClick={() => run("fire", () => submitFire(account!, match!.id, Number(fireCell)))} busy={busy==="fire"}>Fire</Btn>
+          <Btn dark disabled={!can || !firable} onClick={() => run("fire", () => submitFire(account!, match!.id, Number(fireCell)))} busy={busy==="fire"}>Fire</Btn>
         </ActionBlock>
-        <ActionBlock dark title="Reveal" note={match ? `Respond to shot ${match.cell.toString()}` : "Load a match"}>
+        <ActionBlock dark title="Reveal" note={match?.status === 1 && match.pending ? `Respond to shot ${match.cell.toString()}` : "No pending reveal"}>
           <Field dark label="Your secret spot (0-15)"><input value={target} onChange={e=>setTarget(e.target.value)} className={darkInputCls} /></Field>
           <label className="flex items-center gap-2 mono text-[11px] uppercase tracking-[0.16em] opacity-70"><input type="checkbox" checked={revealHit} onChange={e=>setRevealHit(e.target.checked)} /> It was a hit</label>
-          <Btn dark disabled={!can || !match} onClick={() => run("reveal", () => submitReveal(account!, match!.id, Number(match!.cell), revealHit, Number(target)))} busy={busy==="reveal"}>Reveal</Btn>
+          <Btn dark disabled={!can || !revealable} onClick={() => run("reveal", () => submitReveal(account!, match!.id, Number(match!.cell), revealHit, Number(target)))} busy={busy==="reveal"}>Reveal</Btn>
         </ActionBlock>
       </div>
 

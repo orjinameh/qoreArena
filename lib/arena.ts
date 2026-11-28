@@ -34,6 +34,7 @@ export type MatchView = {
 export function short(a: string) { return a && a.length > 10 ? a.slice(0, 6) + "…" + a.slice(-4) : a || "—"; }
 export function statusLabel(s: number) { return ["Waiting", "Active", "Finished"][s] ?? "Unknown"; }
 export function formatQor(wei: bigint) {
+  if (wei > 0n && wei < 1_000_000_000_000n) return `${wei.toString()} wei`;
   const s = formatEther(wei);
   const [i, d = ""] = s.split(".");
   const trimmed = d.replace(/0+$/, "");
@@ -45,9 +46,10 @@ export async function fetchLobby(): Promise<MatchView[]> {
   const next = await publicClient.readContract({ address: ARENA_ADDRESS, abi: arenaAbi, functionName: "nextMatchId" });
   const rows = await Promise.all(Array.from({ length: Number(next) }, (_, i) => BigInt(i)).map(async (id) => {
     const m = await publicClient.readContract({ address: ARENA_ADDRESS, abi: arenaAbi, functionName: "matches", args: [id] });
+    if (m[2] === 0n) return null;
     return { id, creator: m[0], joiner: m[1], stake: m[2], status: m[5], turn: m[6], pending: m[7], cell: m[8], firingPlayer: m[9], lastAction: m[10] } as MatchView;
   }));
-  return rows.reverse();
+  return rows.filter((m): m is MatchView => m !== null).reverse();
 }
 
 export async function fetchMatch(id: bigint): Promise<MatchView | null> {

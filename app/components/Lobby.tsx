@@ -52,7 +52,7 @@ export function Lobby() {
 
       <section className="pb-20">
         <div className="mb-8 flex items-baseline justify-between gap-4">
-          <h2 className="text-2xl font-medium tracking-[-0.03em]">Open matches</h2>
+          <h2 className="text-2xl font-medium tracking-[-0.03em]">Matches on chain</h2>
           <span className="mono text-[11px] uppercase tracking-[0.2em] text-[var(--muted)]">Live from chain</span>
         </div>
         {loading && <LoadingBlock label="Loading matches from chain" />}
@@ -74,8 +74,11 @@ export function Lobby() {
                     <Row label={open ? "Joiner" : m.status === 1 ? "Turn" : "Joiner"} value={open ? "Open seat" : m.status === 1 ? short(m.turn) : short(m.joiner)} />
                   </div>
                   <div className="mt-6 flex gap-3">
-                    <Link href={`/board?id=${m.id.toString()}`} className="mono rounded-full bg-[var(--ink)] px-4 py-2 text-[11px] uppercase tracking-[0.18em] text-[var(--bg)] transition-transform duration-200 hover:scale-[1.02]">Play</Link>
-                    <Link href={`/result?id=${m.id.toString()}`} className="mono rounded-full bg-[var(--bg)] px-4 py-2 text-[11px] uppercase tracking-[0.18em] text-[var(--ink)] transition-transform duration-200 hover:scale-[1.02]">Result</Link>
+                    {m.status === 2 ? (
+                      <Link href={`/result?id=${m.id.toString()}`} className="mono rounded-full bg-[var(--ink)] px-4 py-2 text-[11px] uppercase tracking-[0.18em] text-[var(--bg)] transition-transform duration-200 hover:scale-[1.02]">Result</Link>
+                    ) : (
+                      <Link href={`/board?id=${m.id.toString()}`} className="mono rounded-full bg-[var(--ink)] px-4 py-2 text-[11px] uppercase tracking-[0.18em] text-[var(--bg)] transition-transform duration-200 hover:scale-[1.02]">Play</Link>
+                    )}
                   </div>
                 </article>
               );
@@ -84,7 +87,7 @@ export function Lobby() {
         )}
       </section>
 
-      <ActionPanel match={matches?.[0] ?? null} onDone={load} />
+      <ActionPanel match={matches?.find((m) => m.status === 0) ?? matches?.find((m) => m.status === 1) ?? null} onDone={load} />
     </Shell>
   );
 }
