@@ -6,8 +6,8 @@ import { Shell } from "../components/Shell";
 
 const pad = (n: number) => String(n).padStart(2, "0");
 const recordedCell = (s: SignedStep) => {
-  const v = s.params.find((p) => p.label === "Cell")?.value;
-  return v === undefined ? null : Number(v);
+  const v = s.params.find((p) => p.label === "Secret" || p.label === "Cell")?.value;
+  return v === undefined || v === "?" ? null : Number(v);
 };
 
 export default function GuidedPage() {
@@ -59,7 +59,7 @@ export default function GuidedPage() {
           Play the recorded duel.
         </h1>
         <p className="mt-8 max-w-xl text-base leading-7 text-[var(--muted)]">
-          Match 9, one move at a time. Choose a square — the recorded moves only accept the square that was actually played.
+          Match 9, one move at a time. Choose a square — every step is locked to what actually happened.
         </p>
       </section>
 
@@ -79,9 +79,9 @@ export default function GuidedPage() {
             <div>
               <h2 className="text-4xl font-medium leading-none tracking-[-0.04em]">{step.fn}()</h2>
               <p className="mt-4 max-w-xs text-sm leading-6 opacity-70">
-                {locked
-                  ? reveal ? "The defender confirms the recorded shot." : "Fire at the square that was actually played."
-                  : "Pick a secret square. It stays hidden in the Merkle root."}
+                {step.fn === "create" || step.fn === "join"
+                  ? "Use the secret square committed in this transaction."
+                  : reveal ? "The defender confirms the recorded shot." : "Fire at the square that was actually played."}
               </p>
               <div className="mono mt-6 space-y-2 text-xs opacity-60">
                 <p>KEYED {short(step.player)}</p>
@@ -92,7 +92,7 @@ export default function GuidedPage() {
             <div className="space-y-5 rounded-[24px] bg-[color-mix(in_srgb,var(--bg)_8%,transparent)] p-6">
               <div className="flex items-end justify-between gap-4">
                 <div>
-                  <p className="mono text-[11px] uppercase tracking-[0.16em] opacity-60">{locked ? "Target board" : "Secret square"}</p>
+                  <p className="mono text-[11px] uppercase tracking-[0.16em] opacity-60">{step.fn === "create" || step.fn === "join" ? "Secret square" : "Target board"}</p>
                   <p className="mono mt-2 text-xs opacity-60">{choice === null ? "No square selected" : `Square ${pad(choice)}`}</p>
                 </div>
                 <p className="mono text-[11px] uppercase tracking-[0.16em] opacity-60">16 cells</p>

@@ -1,9 +1,10 @@
-import { createPublicClient, decodeFunctionData, formatEther, http, type Hex } from "viem";
+import { concat, createPublicClient, decodeFunctionData, encodePacked, formatEther, http, keccak256, type Hex } from "viem";
 
 export const ARENA_ADDRESS = (process.env.NEXT_PUBLIC_ARENA_ADDRESS || "0xb21d35f85fece95d6995c19a24cd96f368265c4a").toLowerCase() as Hex;
 export const RPC_URL = process.env.NEXT_PUBLIC_QORE_RPC_URL || "https://evm-testnet.qore.host";
 export const CHAIN_ID = 9800;
 export const MAX_CELLS = 16;
+export const GUIDED_MATCH_ID = 9n;
 export const ZERO: Hex = "0x0000000000000000000000000000000000000000";
 
 export const EXPLORER = "https://diana-explorer.qorechain.com";
@@ -40,6 +41,22 @@ export type SignedStep = {
   status: string; block: bigint; gas: bigint;
 };
 
+/** Recover the committed secret square by rebuilding the depth-4 tree for each candidate. */
+export function secretCellFromRoot(matchId: bigint, root: Hex, defender: Hex): number | null {
+  for (let target = 0; target < MAX_CELLS; target++) {
+    let level = Array.from({ length: MAX_CELLS }, (_, cell) =>
+      keccak256(encodePacked(["uint256", "uint256", "bool", "address"], [matchId, BigInt(cell), cell === target, defender]))
+    );
+    while (level.length > 1) {
+      const next: Hex[] = [];
+      for (let i = 0; i < level.length; i += 2) next.push(keccak256(concat([level[i], level[i + 1]])));
+      level = next;
+    }
+    if (level[0].toLowerCase() === root.toLowerCase()) return target;
+  }
+  return null;
+}
+
 /** Decode the real signed actions from their on-chain calldata. */
 export async function fetchSignedTrace(): Promise<SignedStep[]> {
   return Promise.all(PROOF_TXS.map(async (t) => {
@@ -54,10 +71,18 @@ export async function fetchSignedTrace(): Promise<SignedStep[]> {
     let params: { label: string; value: string }[];
     if (decoded.functionName === "create") {
       player = a[2] as Hex;
-      params = [{ label: "Stake", value: formatQor(a[0] as bigint) }, { label: "Root", value: short(a[1] as string) }];
+      params = [
+        { label: "Stake", value: formatQor(a[0] as bigint) },
+        { label: "Root", value: short(a[1] as string) },
+        { label: "Secret", value: String(secretCellFromRoot(GUIDED_MATCH_ID, a[1] as Hex, a[2] as Hex) ?? "?") },
+      ];
     } else if (decoded.functionName === "join") {
       player = a[2] as Hex;
-      params = [{ label: "Match", value: (a[0] as bigint).toString() }, { label: "Root", value: short(a[1] as string) }];
+      params = [
+        { label: "Match", value: (a[0] as bigint).toString() },
+        { label: "Root", value: short(a[1] as string) },
+        { label: "Secret", value: String(secretCellFromRoot(a[0] as bigint, a[1] as Hex, a[2] as Hex) ?? "?") },
+      ];
     } else if (decoded.functionName === "fire") {
       player = a[2] as Hex;
       params = [{ label: "Match", value: (a[0] as bigint).toString() }, { label: "Cell", value: (a[1] as bigint).toString() }];

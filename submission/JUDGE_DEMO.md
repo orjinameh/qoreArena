@@ -8,7 +8,7 @@ Live deployment: **https://qore-arena.vercel.app**. Three screens:
 
 - `/` — lobby: live match count, open seats, in-progress matches, **Refresh** button.
 - `/board?id=9` — 16-cell board for a finished match, with fired cells and on-chain state.
-- `/guided` — **guided reenactment of match 9**: the judge picks secret squares and fires on a 16-cell board, exactly like the live game. Only the squares actually played in the recorded match are accepted; no new transaction is sent. Tx hashes and results come from the real transactions decoded on chain.
+- `/guided` — **guided reenactment of match 9**: the judge picks secret squares and fires on a 16-cell board, exactly like the live game. Every square is locked to the recorded match, including the committed secrets (recovered from the on-chain Merkle roots). No new transaction is sent; tx hashes and results come from the real transactions decoded on chain.
 - `/result?id=9` — winner, payout and settlement from chain events.
 
 If the app is down, run it locally instead:
