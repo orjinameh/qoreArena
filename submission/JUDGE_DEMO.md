@@ -8,6 +8,7 @@ Live deployment: **https://qore-arena.vercel.app**. Three screens:
 
 - `/` — lobby: live match count, open seats, in-progress matches, **Refresh** button.
 - `/board?id=9` — 16-cell board for a finished match, with fired cells and on-chain state.
+- `/signed-flow` — decodes the four real match-9 transactions from calldata: keyed player, relayer submitter, action params and the 4627-byte ML-DSA-87 signature (no keys needed).
 - `/result?id=9` — winner, payout and settlement from chain events.
 
 If the app is down, run it locally instead:

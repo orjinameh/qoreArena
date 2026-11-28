@@ -110,6 +110,7 @@ export function Lobby() {
           <div className="mt-6 border-t border-[color-mix(in_srgb,var(--ink)_12%,transparent)] pt-6">
             <Row label="Contract" value={<a href={`${EXPLORER}/address/${ARENA_ADDRESS}`} target="_blank" rel="noreferrer" className="mono underline">{ARENA_ADDRESS}</a>} />
           </div>
+          <Link href="/signed-flow" className="mono mt-6 inline-flex rounded-full bg-[var(--ink)] px-4 py-2 text-[11px] uppercase tracking-[0.18em] text-[var(--bg)] transition-transform duration-200 hover:scale-[1.02]">Inspect signed actions</Link>
         </div>
       </section>
 

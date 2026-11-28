@@ -1,4 +1,4 @@
-import { createPublicClient, formatEther, http, type Hex } from "viem";
+import { createPublicClient, decodeFunctionData, formatEther, http, type Hex } from "viem";
 
 export const ARENA_ADDRESS = (process.env.NEXT_PUBLIC_ARENA_ADDRESS || "0xb21d35f85fece95d6995c19a24cd96f368265c4a").toLowerCase() as Hex;
 export const RPC_URL = process.env.NEXT_PUBLIC_QORE_RPC_URL || "https://evm-testnet.qore.host";
@@ -13,6 +13,69 @@ export const PROOF_TXS = [
   { label: "Fire", hash: "0xa3620280499d6d5ba3601b666cffb4ff1269b94da8eed35724bfa6b63e69c6f0" as Hex },
   { label: "Reveal", hash: "0x24a8b4d1569b774ca0e7a1b1126a2e3c5ab6727ef4400ccba7cb7715488ff70b" as Hex },
 ];
+
+export const arenaWriteAbi = [
+  { type: "function", name: "create", stateMutability: "payable", inputs: [
+    { name: "stake", type: "uint256" }, { name: "boardRoot", type: "bytes32" },
+    { name: "player", type: "address" }, { name: "sig", type: "bytes" },
+  ] },
+  { type: "function", name: "join", stateMutability: "payable", inputs: [
+    { name: "matchId", type: "uint256" }, { name: "boardRoot", type: "bytes32" },
+    { name: "player", type: "address" }, { name: "sig", type: "bytes" },
+  ] },
+  { type: "function", name: "fire", stateMutability: "nonpayable", inputs: [
+    { name: "matchId", type: "uint256" }, { name: "cell", type: "uint256" },
+    { name: "player", type: "address" }, { name: "sig", type: "bytes" },
+  ] },
+  { type: "function", name: "reveal", stateMutability: "nonpayable", inputs: [
+    { name: "matchId", type: "uint256" }, { name: "cell", type: "uint256" },
+    { name: "hit", type: "bool" }, { name: "merkleProof", type: "bytes32[]" },
+    { name: "player", type: "address" }, { name: "sig", type: "bytes" },
+  ] },
+] as const;
+
+export type SignedStep = {
+  label: string; hash: Hex; fn: string; from: Hex; player: Hex; sig: Hex;
+  params: { label: string; value: string }[];
+  status: string; block: bigint; gas: bigint;
+};
+
+/** Decode the real signed actions from their on-chain calldata. */
+export async function fetchSignedTrace(): Promise<SignedStep[]> {
+  return Promise.all(PROOF_TXS.map(async (t) => {
+    const [tx, receipt] = await Promise.all([
+      publicClient.getTransaction({ hash: t.hash }),
+      publicClient.getTransactionReceipt({ hash: t.hash }),
+    ]);
+    const decoded = decodeFunctionData({ abi: arenaWriteAbi, data: tx.input });
+    const a = decoded.args as readonly unknown[];
+    const sig = a[a.length - 1] as Hex;
+    let player: Hex;
+    let params: { label: string; value: string }[];
+    if (decoded.functionName === "create") {
+      player = a[2] as Hex;
+      params = [{ label: "Stake", value: formatQor(a[0] as bigint) }, { label: "Root", value: short(a[1] as string) }];
+    } else if (decoded.functionName === "join") {
+      player = a[2] as Hex;
+      params = [{ label: "Match", value: (a[0] as bigint).toString() }, { label: "Root", value: short(a[1] as string) }];
+    } else if (decoded.functionName === "fire") {
+      player = a[2] as Hex;
+      params = [{ label: "Match", value: (a[0] as bigint).toString() }, { label: "Cell", value: (a[1] as bigint).toString() }];
+    } else {
+      player = a[4] as Hex;
+      params = [
+        { label: "Match", value: (a[0] as bigint).toString() },
+        { label: "Cell", value: (a[1] as bigint).toString() },
+        { label: "Hit", value: String(a[2]) },
+        { label: "Proof", value: `${(a[3] as Hex[]).length} nodes` },
+      ];
+    }
+    return {
+      label: t.label, hash: t.hash, fn: decoded.functionName, from: tx.from,
+      player, sig, params, status: receipt.status, block: receipt.blockNumber, gas: receipt.gasUsed,
+    };
+  }));
+}
 
 export const arenaAbi = [
   { type: "function", name: "nextMatchId", stateMutability: "view", inputs: [], outputs: [{ type: "uint256" }] },
