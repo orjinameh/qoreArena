@@ -4,7 +4,7 @@ No wallet, private key or `.env` is needed to verify the app. Every screen below
 
 ## 1. Open the live app
 
-Use the Vercel deployment URL from the project submission. Three screens:
+Live deployment: **https://qore-arena.vercel.app**. Three screens:
 
 - `/` — lobby: live match count, open seats, in-progress matches, **Refresh** button.
 - `/board?id=9` — 16-cell board for a finished match, with fired cells and on-chain state.
