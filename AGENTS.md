@@ -27,3 +27,9 @@
 - An EVM tx needs a registered ML-DSA key and an open EVM window. Deploy
   BEFORE opening a scoped window, because scoped windows refuse contract creation.
 - Testnet only (qorechain-diana, chain 9800). Write addresses in lowercase.
+## Foundry scaffold commands (verified)
+- Prereq: Foundry via `curl -L https://foundry.paradigm.xyz | bash` then `foundryup`; in this environment add `export PATH="$PATH:$HOME/.foundry/bin"`.
+- Install: `npm install` then `npm run forge-std` (installs `lib/forge-std`).
+- Test: `npm test` / `forge test`; one test: `forge test --match-test test_Increment` (or `--match-path test/Counter.t.sol`).
+- Build: `npm run build` / `forge build`. Typecheck: `npm run typecheck`.
+- `out/`, `cache/`, `lib/forge-std/`, `node_modules/` and `.env` are generated/local; never commit `.env` (it starts with a placeholder key).
