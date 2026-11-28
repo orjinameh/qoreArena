@@ -1,0 +1,16 @@
+@import "tailwindcss";
+
+:root {
+  --bg: #f5f3ef;
+  --ink: #1f252b;
+}
+
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+}
+.mono { font-family: var(--font-mono), ui-monospace, monospace; }
+::selection { background: var(--ink); color: var(--bg); }

@@ -4,3 +4,8 @@ out/
 cache/
 lib/forge-std/
 broadcast/
+.next/
+*.tsbuildinfo
+tsconfig.tsbuildinfo
+pnpm-workspace.yaml
+pnpm-lock.yaml
