@@ -3,8 +3,10 @@ pragma solidity ^0.8.24;
 
 /// @title Arena
 /// @notice Two-player hidden-target duel on qorechain-diana (chain 9800).
-/// @dev Board leaves are keccak256(abi.encodePacked(matchId, cell, hit, defender)).
-///      `hit` is true only for the defender's single target cell; a hit wins.
+/// @dev Fixed-depth tree: depth 4, 16 cells, leaf at index `cell` is
+///      keccak256(abi.encodePacked(matchId, cell, hit, defender)); the path is
+///      indexed by the bits of `cell`. `hit` is true only for the defender's
+///      single target cell; a hit wins.
 contract Arena {
     // Lowercase addresses, per repo rules.
     address constant PQC_VERIFY = 0x0000000000000000000000000000000000000a01;
@@ -12,6 +14,8 @@ contract Arena {
     string constant CHAIN_ID = "qorechain-diana";
 
     uint256 public constant TIMEOUT = 1 hours;
+    uint256 public constant BOARD_DEPTH = 4;
+    uint256 public constant MAX_CELLS = 1 << BOARD_DEPTH;
 
     enum Status { Waiting, Active, Finished }
 
@@ -31,7 +35,8 @@ contract Arena {
 
     mapping(uint256 => Match) public matches;
     mapping(uint256 => mapping(address => mapping(uint256 => bool))) public fired;
-    mapping(address => uint256) public nonce;
+    mapping(uint256 => mapping(address => uint256)) public nonce;
+    mapping(address => uint256) public credits;
     uint256 public nextMatchId;
 
     event Created(uint256 indexed matchId, address creator, uint256 stake, bytes32 boardRoot);
@@ -42,54 +47,56 @@ contract Arena {
 
     // ---- Player actions -------------------------------------------------
 
-    function create(uint256 stake, bytes32 boardRoot, bytes calldata sig) external payable {
+    function create(uint256 stake, bytes32 boardRoot, address player, bytes calldata sig) external payable {
         require(stake > 0, "zero stake");
         require(msg.value == stake, "wrong stake");
         require(boardRoot != bytes32(0), "zero root");
         uint256 id = nextMatchId;
-        _verifyPlayer(sig, "create", id, 0);
+        _verifyPlayer(sig, player, "create", id, abi.encode(stake, boardRoot));
 
         Match storage m = matches[id];
-        m.creator = msg.sender;
+        m.creator = player;
         m.stake = stake;
         m.creatorRoot = boardRoot;
         m.status = Status.Waiting;
         m.lastAction = block.timestamp;
         nextMatchId = id + 1;
-        emit Created(id, msg.sender, stake, boardRoot);
+        emit Created(id, player, stake, boardRoot);
     }
 
-    function join(uint256 matchId, bytes32 boardRoot, bytes calldata sig) external payable {
+    function join(uint256 matchId, bytes32 boardRoot, address player, bytes calldata sig) external payable {
         Match storage m = matches[matchId];
         require(m.stake != 0, "no match");
         require(m.status == Status.Waiting, "not waiting");
-        require(msg.sender != m.creator, "creator cannot join");
+        require(player != m.creator, "creator cannot join");
         require(msg.value == m.stake, "wrong stake");
         require(boardRoot != bytes32(0), "zero root");
-        _verifyPlayer(sig, "join", matchId, 0);
+        bytes32 joinerKeyHash = _verifyPlayer(sig, player, "join", matchId, abi.encode(boardRoot));
+        require(joinerKeyHash != _pubkeyHash(m.creator), "duplicate key");
 
-        m.joiner = msg.sender;
+        m.joiner = player;
         m.joinerRoot = boardRoot;
         m.status = Status.Active;
         m.turn = m.creator;
         m.lastAction = block.timestamp;
-        emit Joined(matchId, msg.sender, boardRoot);
+        emit Joined(matchId, player, boardRoot);
     }
 
-    function fire(uint256 matchId, uint256 cell, bytes calldata sig) external {
+    function fire(uint256 matchId, uint256 cell, address player, bytes calldata sig) external {
         Match storage m = matches[matchId];
         require(m.status == Status.Active, "not active");
-        require(msg.sender == m.turn, "not your turn");
-        require(!fired[matchId][msg.sender][cell], "already fired");
-        _verifyPlayer(sig, "fire", matchId, cell);
+        require(player == m.turn, "not your turn");
+        require(cell < MAX_CELLS, "bad cell");
+        require(!fired[matchId][player][cell], "already fired");
+        _verifyPlayer(sig, player, "fire", matchId, abi.encode(cell));
 
-        fired[matchId][msg.sender][cell] = true;
+        fired[matchId][player][cell] = true;
         m.pending = true;
         m.cell = cell;
-        m.firingPlayer = msg.sender;
-        m.turn = _opponent(m, msg.sender);
+        m.firingPlayer = player;
+        m.turn = _opponent(m, player);
         m.lastAction = block.timestamp;
-        emit Fired(matchId, msg.sender, cell);
+        emit Fired(matchId, player, cell);
     }
 
     function reveal(
@@ -97,24 +104,27 @@ contract Arena {
         uint256 cell,
         bool hit,
         bytes32[] calldata merkleProof,
+        address player,
         bytes calldata sig
     ) external {
         Match storage m = matches[matchId];
         require(m.status == Status.Active, "not active");
-        require(msg.sender == m.turn, "not your turn");
+        require(player == m.turn, "not your turn");
+        require(cell < MAX_CELLS, "bad cell");
         require(m.pending && cell == m.cell, "no matching fire");
-        _verifyPlayer(sig, hit ? "reveal-hit" : "reveal-miss", matchId, cell);
+        _verifyPlayer(sig, player, hit ? "reveal-hit" : "reveal-miss", matchId, abi.encode(cell, hit, merkleProof));
 
-        bytes32 root = msg.sender == m.creator ? m.creatorRoot : m.joinerRoot;
-        bytes32 leaf = keccak256(abi.encodePacked(matchId, cell, hit, msg.sender));
-        _verifyProof(leaf, root, merkleProof);
-        emit Revealed(matchId, msg.sender, cell, hit);
+        bytes32 root = player == m.creator ? m.creatorRoot : m.joinerRoot;
+        bytes32 leaf = keccak256(abi.encodePacked(matchId, cell, hit, player));
+        _verifyProof(leaf, cell, root, merkleProof);
+        emit Revealed(matchId, player, cell, hit);
 
         m.pending = false;
         if (hit) {
             _settle(matchId, m.firingPlayer);
         } else {
-            m.turn = m.firingPlayer;
+            // Roles alternate: the defender becomes the next firing player.
+            m.turn = player;
             m.lastAction = block.timestamp;
         }
     }
@@ -131,21 +141,45 @@ contract Arena {
         _settle(matchId, winner);
     }
 
-    // ---- Signing --------------------------------------------------------
-
-    /// @dev QoreX prefix + abi-encoded data: action, matchId, cell, nonce, chain id.
-    function _message(string memory action, uint256 matchId, uint256 cell) internal view returns (bytes memory) {
-        bytes memory prefix = abi.encodePacked("qorechain-msg-v1|", CHAIN_ID, "|arena|");
-        return bytes.concat(prefix, abi.encode(action, matchId, cell, nonce[msg.sender], CHAIN_ID));
+    /// @notice Withdraw settled winnings. No player action or signature is needed.
+    function withdraw() external {
+        uint256 amount = credits[msg.sender];
+        require(amount != 0, "no credits");
+        credits[msg.sender] = 0;
+        (bool ok, ) = payable(msg.sender).call{value: amount}("");
+        require(ok, "withdraw failed");
     }
 
-    /// @dev Verifies msg.sender's ML-DSA-87 key and signature, then burns the nonce.
-    function _verifyPlayer(bytes calldata sig, string memory action, uint256 matchId, uint256 cell) internal {
+    // ---- Signing --------------------------------------------------------
+
+    /// @dev QoreX prefix + abi-encoded data: chain id, contract, match id,
+    ///      player, action, action params, nonce.
+    function _message(address player, string memory action, uint256 matchId, bytes memory params)
+        internal
+        view
+        returns (bytes memory)
+    {
+        bytes memory prefix = abi.encodePacked("qorechain-msg-v1|", CHAIN_ID, "|arena|");
+        return bytes.concat(
+            prefix,
+            abi.encode(CHAIN_ID, address(this), matchId, player, action, params, nonce[matchId][player])
+        );
+    }
+
+    /// @dev Verifies the explicit player's ML-DSA-87 key and signature, then burns that player's match nonce.
+    function _verifyPlayer(
+        bytes calldata sig,
+        address player,
+        string memory action,
+        uint256 matchId,
+        bytes memory params
+    ) internal returns (bytes32 pubkeyHash) {
         require(sig.length == 4627, "bad sig length");
-        bytes memory message = _message(action, matchId, cell);
+        require(player != address(0), "zero player");
+        bytes memory message = _message(player, action, matchId, params);
         require(message.length != 0, "empty message");
 
-        (bool registered, uint8 algorithmId, bytes memory pubkey, bool possessionProven) = _keyStatus(msg.sender);
+        (bool registered, uint8 algorithmId, bytes memory pubkey, bool possessionProven) = _keyStatus(player);
         require(registered && algorithmId == 1 && possessionProven, "bad pqc key");
         require(pubkey.length == 2592, "bad pubkey length");
 
@@ -155,7 +189,13 @@ contract Arena {
         if (!ok) revert("pqcVerify reverted");
         if (result.length < 32) revert("empty pqcVerify data");
         require(abi.decode(result, (bool)), "bad signature");
-        nonce[msg.sender] += 1;
+        pubkeyHash = keccak256(pubkey);
+        nonce[matchId][player] += 1;
+    }
+
+    function _pubkeyHash(address player) internal view returns (bytes32) {
+        (, , bytes memory pubkey, ) = _keyStatus(player);
+        return keccak256(pubkey);
     }
 
     /// @dev pqcKeyStatus has shipped as both 3- and 4-value returns. Decode both.
@@ -213,13 +253,16 @@ contract Arena {
         revert("not participant");
     }
 
-    function _verifyProof(bytes32 leaf, bytes32 root, bytes32[] calldata proof) internal pure {
+    function _verifyProof(bytes32 leaf, uint256 cell, bytes32 root, bytes32[] calldata proof) internal pure {
+        require(proof.length == BOARD_DEPTH, "bad proof length");
         bytes32 computed = leaf;
-        for (uint256 i; i < proof.length; i++) {
+        for (uint256 i; i < BOARD_DEPTH; i++) {
             bytes32 sibling = proof[i];
-            computed = computed <= sibling
-                ? keccak256(abi.encodePacked(computed, sibling))
-                : keccak256(abi.encodePacked(sibling, computed));
+            if (((cell >> i) & 1) == 0) {
+                computed = keccak256(abi.encodePacked(computed, sibling));
+            } else {
+                computed = keccak256(abi.encodePacked(sibling, computed));
+            }
         }
         require(computed == root, "bad proof");
     }
@@ -229,10 +272,7 @@ contract Arena {
         uint256 amount = m.joiner == address(0) ? m.stake : m.stake * 2;
         m.status = Status.Finished;
         m.pending = false;
+        credits[winner] += amount;
         emit Finished(matchId, winner, amount);
-        // Winner is a stored match participant, not arbitrary caller input.
-        // forge-lint: disable-next-line(arbitrary-send-eth)
-        (bool ok, ) = payable(winner).call{value: amount}("");
-        require(ok, "payout failed");
     }
 }
