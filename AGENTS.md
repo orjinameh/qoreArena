@@ -31,5 +31,5 @@
 - Prereq: Foundry via `curl -L https://foundry.paradigm.xyz | bash` then `foundryup`; in this environment add `export PATH="$PATH:$HOME/.foundry/bin"`.
 - Install: `npm install` then `npm run forge-std` (installs `lib/forge-std`).
 - Test: `npm test` / `forge test`; one test: `forge test --match-test test_Increment` (or `--match-path test/Counter.t.sol`).
-- Build: `npm run build` / `forge build`. Typecheck: `npm run typecheck`.
+- Build: `npm run build` / `npm run build:web` (Next.js, used by Vercel). Contracts: `npm run build:contracts` / `forge build` (needs Foundry). Typecheck: `npm run typecheck`.
 - `out/`, `cache/`, `lib/forge-std/`, `node_modules/` and `.env` are generated/local; never commit `.env` (it starts with a placeholder key).

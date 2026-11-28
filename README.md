@@ -120,9 +120,10 @@ export PATH="$PATH:$HOME/.foundry/bin"
 npm test          # Foundry contracts: 28 passed
 npm run test:web  # arena action encoding/proofs
 
-# Build
-npm run build
-npm run build:web
+# Build (Vercel runs `npm run build`)
+npm run build          # Next.js app
+npm run build:web      # alias for `npm run build`
+npm run build:contracts # Foundry contracts; needs `forge` on PATH
 npm run typecheck
 
 # Web
