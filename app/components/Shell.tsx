@@ -2,12 +2,12 @@
 import Link from "next/link";
 import { ARENA_ADDRESS, short } from "../../lib/arena";
 
-type Props = { active: "lobby" | "board" | "result" | "signed-flow"; children: React.ReactNode };
+type Props = { active: "lobby" | "board" | "result" | "guided"; children: React.ReactNode };
 
 const links = [
   { href: "/", key: "lobby", label: "Lobby", note: "Find or create a duel" },
+  { href: "/guided", key: "guided", label: "Guided demo", note: "Play recorded moves" },
   { href: "/board", key: "board", label: "Board", note: "Fire and reveal moves" },
-  { href: "/signed-flow", key: "signed-flow", label: "Signed actions", note: "Inspect real PQC calls" },
   { href: "/result", key: "result", label: "Result", note: "Check settlement" },
 ] as const;
 
