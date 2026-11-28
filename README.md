@@ -29,6 +29,8 @@ QDay makes quantum-safe signatures practical, not optional. QoreArena uses QoreC
 
 Full evidence: [submission/PROOF.md](./submission/PROOF.md).
 
+**Negative proof (tampered signature):** the same `create` call with one byte of the 4627-byte ML-DSA-87 signature flipped reverted on chain with `bad signature` at block `10907476` — tx [`0xae4351fb8230dcf5f2bd5923453f61af2f23b03179cb6fef63549999c24e625c`](https://diana-explorer.qorechain.com/tx/0xae4351fb8230dcf5f2bd5923453f61af2f23b03179cb6fef63549999c24e625c) (status `0`). No match was created; `nextMatchId` stayed `10`. This proves the contract rejects tampered PQC signatures, not just accepts valid ones.
+
 ## Screenshots
 
 | Lobby | Board | Result |

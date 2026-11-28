@@ -32,7 +32,7 @@ Then open `http://localhost:3000`. Read-only views work without `.env`.
 
 ## 3. Proof of the signed flow
 
-`submission/PROOF.md` has the four successful match-9 transactions (create, join, fire, reveal) and the window/registration hashes. Open any hash on:
+`submission/PROOF.md` has the four successful match-9 transactions (create, join, fire, reveal), one tampered-signature transaction that reverted with `bad signature` (`0xae4351fb8230dcf5f2bd5923453f61af2f23b03179cb6fef63549999c24e625c`), and the window/registration hashes. Open any hash on:
 
 `https://diana-explorer.qorechain.com/tx/<hash>`
 

@@ -18,6 +18,18 @@ All actions were PQC-signed with `@qorechain/qoresign` over the Arena message fo
 | Fire (cell 5) | 9 | `0xa3620280499d6d5ba3601b666cffb4ff1269b94da8eed35724bfa6b63e69c6f0` | 10894782 | success | 1500000 |
 | Reveal (hit) | 9 | `0x24a8b4d1569b774ca0e7a1b1126a2e3c5ab6727ef4400ccba7cb7715488ff70b` | 10894825 | success | 1750000 |
 
+### Negative proof — tampered signature rejected on chain
+
+A second `create` call used the **same stake, board root and keyed player** as the successful create, but **one byte (offset 10) of the 4627-byte ML-DSA-87 signature was flipped**. The contract called `pqcVerify`, got `false`, and reverted with `bad signature`.
+
+| Tx | Block | Status | Gas used |
+|---|---:|---|---:|
+| `0xae4351fb8230dcf5f2bd5923453f61af2f23b03179cb6fef63549999c24e625c` | 10907476 | reverted (`0`) | 500000 |
+
+Explorer: https://diana-explorer.qorechain.com/tx/0xae4351fb8230dcf5f2bd5923453f61af2f23b03179cb6fef63549999c24e625c
+
+The valid create and this tampered create differ in exactly one signature byte; both send `0.000001 QOR` to the same contract. `nextMatchId` remained `10`, so the reverted call created no match.
+
 ### On-chain match 9 result
 
 ```json
