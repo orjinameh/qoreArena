@@ -14,6 +14,8 @@ Two players hide a secret square, stake QOR, take turns firing, and prove hit/mi
 
 QDay makes quantum-safe signatures practical, not optional. QoreArena uses QoreChain’s PQC stack where it matters: **every player action is signed with ML-DSA-87** and verified on-chain through `pqcVerify`/`pqcKeyStatus`. The game flow is simple for users, but the trust model is post-quantum from action signing to settlement.
 
+**Judge question: “Why does a duel need post-quantum signatures?”** Stakes and move records are signed commitments that must stay non-repudiable for as long as funds are locked. A forgeable signature would let someone later dispute a fire or reveal, or fabricate one, and claim the pot. ML-DSA-87 keeps that evidence binding even against a future quantum attacker, and the contract verifies the key and signature on chain before it moves funds.
+
 ## Live on-chain proof (Diana testnet)
 
 - **Network**: `qorechain-diana`, EVM chain id `9800`
