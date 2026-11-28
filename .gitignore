@@ -9,3 +9,5 @@ broadcast/
 tsconfig.tsbuildinfo
 pnpm-workspace.yaml
 pnpm-lock.yaml
+.address.tmp
+scripts/_e2e_*.mjs

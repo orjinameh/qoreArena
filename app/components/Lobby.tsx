@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { fetchLobby, statusLabel, short, type MatchView } from "../../lib/arena";
+import { ActionPanel } from "./ActionPanel";
 import { Shell } from "./Shell";
 
 export function Lobby() {
@@ -51,6 +52,7 @@ export function Lobby() {
           </table>
         </div>
       )}
+      <div className="mt-8"><ActionPanel match={matches?.[0] ?? null} onDone={load} /></div>
     </Shell>
   );
 }

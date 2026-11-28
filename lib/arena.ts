@@ -16,6 +16,7 @@ export const arenaAbi = [
   ]},
   { type: "function", name: "fired", stateMutability: "view", inputs: [{ name: "", type: "uint256" }, { name: "", type: "address" }, { name: "", type: "uint256" }], outputs: [{ type: "bool" }] },
   { type: "function", name: "credits", stateMutability: "view", inputs: [{ name: "", type: "address" }], outputs: [{ type: "uint256" }] },
+  { type: "function", name: "nonce", stateMutability: "view", inputs: [{ name: "", type: "uint256" }, { name: "", type: "address" }], outputs: [{ type: "uint256" }] },
   { type: "event", name: "Finished", inputs: [
     { name: "matchId", type: "uint256", indexed: true }, { name: "winner", type: "address", indexed: false }, { name: "amount", type: "uint256", indexed: false },
   ]},

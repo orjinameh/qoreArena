@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { MAX_CELLS, fetchFiredCells, fetchMatch, short, statusLabel, type MatchView, ZERO } from "../../lib/arena";
+import { ActionPanel } from "./ActionPanel";
 import { Shell } from "./Shell";
 
 export function Board() {
@@ -60,6 +61,7 @@ export function Board() {
             </div>
           )}
           {match.status === 1 && match.pending && <Box>Pending reveal on cell <span className="mono">{match.cell.toString()}</span> by defender <span className="mono">{short(match.turn)}</span>.</Box>}
+          <ActionPanel match={match} onDone={() => load(match.id.toString())} />
         </section>
       )}
     </Shell>
