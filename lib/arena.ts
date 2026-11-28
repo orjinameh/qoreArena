@@ -33,7 +33,13 @@ export type MatchView = {
 
 export function short(a: string) { return a && a.length > 10 ? a.slice(0, 6) + "…" + a.slice(-4) : a || "—"; }
 export function statusLabel(s: number) { return ["Waiting", "Active", "Finished"][s] ?? "Unknown"; }
-export function formatQorWei(wei: bigint) { return `${wei.toString()} wei (${formatEther(wei)} QOR)`; }
+export function formatQor(wei: bigint) {
+  const s = formatEther(wei);
+  const [i, d = ""] = s.split(".");
+  const trimmed = d.replace(/0+$/, "");
+  const clean = trimmed ? `${i}.${trimmed}` : i;
+  return `${clean} QOR`;
+}
 
 export async function fetchLobby(): Promise<MatchView[]> {
   const next = await publicClient.readContract({ address: ARENA_ADDRESS, abi: arenaAbi, functionName: "nextMatchId" });

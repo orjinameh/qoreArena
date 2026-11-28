@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import { ZERO, fetchMatchResult, formatQorWei, statusLabel } from "../../lib/arena";
+import { ZERO, fetchMatchResult, formatQor, short, statusLabel } from "../../lib/arena";
 import { Shell } from "./Shell";
 
 type FinishedView = { winner: string; amount: bigint; txHash: string };
@@ -27,39 +27,64 @@ export function MatchResult() {
   useEffect(() => { load("0"); }, []);
 
   return (
-    <Shell title="Result" active="result">
-      <div className="mb-6 flex flex-wrap items-end gap-3">
-        <label className="text-sm"><span className="mb-2 block text-[#5a646e]">Match ID</span>
-          <input value={matchIdInput} onChange={(e) => setMatchIdInput(e.target.value)} className="mono w-40 border border-[#1f252b] bg-transparent px-3 py-2 outline-none focus:bg-[#ece8e1]" />
-        </label>
-        <button onClick={() => load()} className="border border-[#1f252b] px-4 py-2 text-sm hover:bg-[#1f252b] hover:text-[#f5f3ef]">Load</button>
-      </div>
-
-      {state.kind === "loading" && <Box>Loading result from chain…</Box>}
-      {state.kind === "error" && <Err title="Failed to load result" message={state.message} />}
-      {state.kind === "empty" && <Box dashed>No match found for ID {state.matchId}. Select an existing on-chain match.</Box>}
-      {state.kind === "ready" && (
-        <section className="space-y-6">
-          <div className="grid gap-px border border-[#1f252b] bg-[#1f252b] sm:grid-cols-2 lg:grid-cols-3">
-            <Stat label="Match" value={state.matchId} />
-            <Stat label="Status" value={statusLabel(state.match.status)} />
-            <Stat label="Stake (wei)" value={state.match.stake.toString()} />
-            <Stat label="Last action" value={state.match.lastAction.toString()} />
-            <Stat label="Creator" value={state.match.creator} />
-            <Stat label="Joiner" value={state.match.joiner === ZERO ? "—" : state.match.joiner} />
+    <Shell active="result">
+      <section className="pb-12 md:pb-16">
+        <p className="mono text-[11px] uppercase tracking-[0.28em] text-[var(--muted)]">Match result</p>
+        <div className="mt-6 flex flex-col gap-8 md:flex-row md:items-end md:justify-between">
+          <div>
+            <h1 className="text-[clamp(3rem,7vw,6.5rem)] font-medium leading-[0.92] tracking-[-0.055em]">Who won?</h1>
+            <p className="mt-4 max-w-lg text-base leading-7 text-[var(--muted)]">Load a match ID to see its on-chain status, winner, payout event, and credited balance.</p>
           </div>
-          <div className="border border-[#1f252b] p-6">
-            <p className="text-xs uppercase tracking-[0.16em] text-[#5a646e]">Outcome</p>
-            {state.match.status !== 2 && <p className="mt-3 text-sm text-[#5a646e]">Match is not finished on-chain (status {statusLabel(state.match.status)}). No Finished event shown.</p>}
-            {state.match.status === 2 && !state.finished && <p className="mt-3 text-sm text-[#5a646e]">Status is Finished, but no Finished event was found from the deployment block range. On-chain state shows status=Finished.</p>}
+          <div className="flex items-end gap-4 rounded-[24px] bg-[var(--soft)] p-5">
+            <label className="block"><span className="mono mb-2 block text-[11px] uppercase tracking-[0.2em] text-[var(--muted)]">Match number</span>
+              <input value={matchIdInput} onChange={(e) => setMatchIdInput(e.target.value)} className="mono w-24 bg-transparent text-3xl outline-none" />
+            </label>
+            <button onClick={() => load()} className="mono rounded-full bg-[var(--ink)] px-5 py-3 text-[11px] uppercase tracking-[0.2em] text-[var(--bg)] transition-transform duration-200 hover:scale-[1.02]">Load</button>
+          </div>
+        </div>
+      </section>
+
+      {state.kind === "loading" && <LoadingBlock label="Loading result from chain" />}
+      {state.kind === "error" && <Err title="Failed to load result" message={state.message} />}
+      {state.kind === "empty" && <Empty>No match found for ID {state.matchId}. Pick an existing on-chain match.</Empty>}
+      {state.kind === "ready" && (
+        <section className="space-y-4">
+          <div className="grid gap-4 lg:grid-cols-[1fr_360px]">
+            <div className="rounded-[24px] bg-[var(--ink)] p-8 text-[var(--bg)] md:p-10">
+              <div className="mono text-[11px] uppercase tracking-[0.24em] opacity-60">Match {state.matchId}</div>
+              <div className="mt-4 text-[clamp(3rem,7vw,6rem)] font-medium leading-[0.9] tracking-[-0.06em]">
+                {state.match.status === 2 ? "Settled" : statusLabel(state.match.status)}
+              </div>
+              <p className="mt-6 max-w-lg text-sm leading-6 opacity-70">
+                {state.match.status === 2 ? "Final outcome read from on-chain match state and Finished event." : "This match has not settled yet. No final payout event to show."}
+              </p>
+            </div>
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-1">
+              <Info label="Stake" value={formatQor(state.match.stake)} />
+              <Info label="Status" value={statusLabel(state.match.status)} />
+            </div>
+          </div>
+
+          <div className="rounded-[24px] bg-[var(--soft)] p-6 md:p-8">
+            <p className="mono text-[11px] uppercase tracking-[0.24em] text-[var(--muted)]">Outcome</p>
+            {state.match.status !== 2 && <p className="mt-6 text-sm text-[var(--muted)]">Match is not finished on-chain (status {statusLabel(state.match.status)}). No Finished event shown.</p>}
+            {state.match.status === 2 && !state.finished && <p className="mt-6 text-sm text-[var(--muted)]">Status is Finished, but no Finished event was found in the scanned block range. On-chain state shows status=Finished.</p>}
             {state.match.status === 2 && state.finished && (
-              <div className="mt-4 grid gap-4 text-sm md:grid-cols-2">
-                <Field label="Winner" value={state.finished.winner} />
-                <Field label="Amount (event)" value={formatQorWei(state.finished.amount)} />
-                <Field label="Finished tx" value={state.finished.txHash} />
-                <Field label="Winner credits" value={state.winnerCredit !== null ? formatQorWei(state.winnerCredit) : "—"} />
+              <div className="mt-8 grid gap-8 md:grid-cols-2">
+                <div className="md:col-span-2">
+                  <div className="mono text-[11px] uppercase tracking-[0.2em] text-[var(--muted)]">Winner</div>
+                  <div className="mt-3 mono break-all text-2xl tracking-[-0.03em] md:text-4xl">{state.finished.winner}</div>
+                </div>
+                <Info plain label="Payout" value={formatQor(state.finished.amount)} />
+                <Info plain label="Winner balance" value={state.winnerCredit !== null ? formatQor(state.winnerCredit) : "—"} />
+                <div className="md:col-span-2"><Info plain label="Settlement record" value={state.finished.txHash} /></div>
               </div>
             )}
+          </div>
+
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Info label="Creator" value={short(state.match.creator)} />
+            <Info label="Joiner" value={state.match.joiner === ZERO ? "—" : short(state.match.joiner)} />
           </div>
         </section>
       )}
@@ -67,15 +92,15 @@ export function MatchResult() {
   );
 }
 
-function Stat({ label, value }: { label: string; value: string }) {
-  return <div className="bg-[#f5f3ef] p-4"><div className="text-xs uppercase tracking-[0.16em] text-[#5a646e]">{label}</div><div className="mt-2 mono text-sm break-all">{value}</div></div>;
+function Info({ label, value, plain }: { label: string; value: string; plain?: boolean }) {
+  return <div className={plain ? "" : "rounded-[24px] bg-[var(--soft)] p-6"}><div className="mono text-[11px] uppercase tracking-[0.2em] text-[var(--muted)]">{label}</div><div className="mt-3 text-xl font-medium tracking-[-0.03em] break-all">{value}</div></div>;
 }
-function Field({ label, value }: { label: string; value: string }) {
-  return <div><div className="text-[#5a646e]">{label}</div><div className="mt-1 mono break-all">{value}</div></div>;
+function LoadingBlock({ label }: { label: string }) {
+  return <div className="rounded-[24px] bg-[var(--soft)] p-8"><div className="mono text-[11px] uppercase tracking-[0.24em] text-[var(--muted)]">{label}</div><div className="mt-6 h-1 overflow-hidden rounded-full bg-[color-mix(in_srgb,var(--ink)_10%,transparent)]"><div className="h-full w-1/3 rounded-full bg-[var(--ink)] [animation:load_1.4s_ease-in-out_infinite]" /></div><style>{`@keyframes load{0%{transform:translateX(-120%)}100%{transform:translateX(320%)}}`}</style></div>;
 }
-function Box({ children, dashed }: { children: React.ReactNode; dashed?: boolean }) {
-  return <div className={`p-8 text-sm text-[#5a646e] ${dashed ? "border border-dashed border-[#1f252b]" : "border border-[#1f252b]"}`}>{children}</div>;
+function Empty({ children }: { children: React.ReactNode }) {
+  return <div className="rounded-[24px] bg-[var(--soft)] p-8 text-sm leading-6 text-[var(--muted)]">{children}</div>;
 }
 function Err({ title, message }: { title: string; message: string }) {
-  return <div className="border border-[#8b2e2e] bg-[#fff8f8] p-8 text-sm text-[#8b2e2e]"><p className="font-medium">{title}</p><p className="mt-2 mono text-xs break-all">{message}</p></div>;
+  return <div className="rounded-[24px] bg-[#8b2e2e] p-8 text-sm text-[var(--bg)]"><p className="font-medium">{title}</p><p className="mt-3 mono text-xs break-all opacity-80">{message}</p></div>;
 }

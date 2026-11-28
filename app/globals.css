@@ -3,6 +3,8 @@
 :root {
   --bg: #f5f3ef;
   --ink: #1f252b;
+  --muted: color-mix(in srgb, var(--ink) 58%, transparent);
+  --soft: color-mix(in srgb, var(--ink) 6%, var(--bg));
 }
 
 * { box-sizing: border-box; }
@@ -11,6 +13,21 @@ body {
   background: var(--bg);
   color: var(--ink);
   font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
 }
 .mono { font-family: var(--font-mono), ui-monospace, monospace; }
 ::selection { background: var(--ink); color: var(--bg); }
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.reveal { animation: rise 700ms cubic-bezier(.2,.8,.2,1) both; }
+.fade-in { animation: fade 500ms ease both; }
+@media (prefers-reduced-motion: reduce) {
+  .reveal, .fade-in { animation: none; }
+}
