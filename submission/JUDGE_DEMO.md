@@ -44,5 +44,5 @@ The **Make your move** panel is a developer/demo tool, not the intended player w
 ## 5. Supporting material
 
 - Cover: `submission/cover.png`
-- Demo video: https://youtu.be/brUpifVTpDc (~51 s, narrated: create → join → fire → reveal)
+- Demo video: https://youtu.be/brUpifVTpDc (~51 s, narrated: create → join → fire → reveal). At ~0:45 it shows the settlement record with reveal tx `0x24a8b4d1569b774ca0e7a1b1126a2e3c5ab6727ef4400ccba7cb7715488ff70b`, matching `PROOF.md`.
 - AI usage: `AI_USAGE.md`
