@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { encodeAbiParameters, keccak256, parseAbiParameters, type Hex } from "viem";
 import { buildTree, leaf, msgBytes, proofFor } from "../lib/arenaActions.ts";
-import { formatQor, statusLabel } from "../lib/arena.ts";
+import { formatQor, PROOF_TXS, statusLabel } from "../lib/arena.ts";
 
 const player = "0x0000000000000000000000000000000000000001" as Hex;
 const params = encodeAbiParameters(parseAbiParameters("uint256"), [3n]);
@@ -26,4 +26,6 @@ assert.equal(formatQor(1n), "1 wei");
 assert.equal(formatQor(10n ** 12n), "0.000001 QOR");
 assert.equal(formatQor(10n ** 18n), "1 QOR");
 assert.equal(statusLabel(2), "Finished");
+assert.deepEqual(PROOF_TXS.map((t) => t.label), ["Create", "Join", "Fire", "Reveal"]);
+for (const tx of PROOF_TXS) assert.match(tx.hash, /^0x[0-9a-f]{64}$/);
 console.log("arenaActions tests ok");

@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { fetchLobby, formatQor, short, statusLabel, type MatchView } from "../../lib/arena";
+import { ARENA_ADDRESS, EXPLORER, fetchLobby, formatQor, PROOF_TXS, short, statusLabel, type MatchView } from "../../lib/arena";
 import { ActionPanel } from "./ActionPanel";
 import { Shell } from "./Shell";
 
@@ -37,6 +37,9 @@ export function Lobby() {
         <p className="mt-8 max-w-xl text-base leading-7 text-[var(--muted)]">
           Each player hides one secret square on a 16-square board and puts in the same stake. Take turns firing. When you guess right, you win.
         </p>
+        <div className="mt-8">
+          <Link href="/result?id=9" className="mono inline-flex rounded-full bg-[var(--ink)] px-5 py-3 text-[11px] uppercase tracking-[0.2em] text-[var(--bg)] transition-transform duration-200 hover:scale-[1.02]">See a finished match</Link>
+        </div>
         <div className="mt-10 grid gap-4 sm:grid-cols-3 max-w-3xl">
           <Step n="1" title="Create or join" text="Start a match with a stake, or join one waiting for an opponent." />
           <Step n="2" title="Fire shots" text="Pick a square from 0 to 15. Your opponent confirms hit or miss." />
@@ -87,6 +90,29 @@ export function Lobby() {
         )}
       </section>
 
+      <section className="pb-20">
+        <div className="mb-8 flex items-baseline justify-between gap-4">
+          <h2 className="text-2xl font-medium tracking-[-0.03em]">On-chain proof</h2>
+          <span className="mono text-[11px] uppercase tracking-[0.2em] text-[var(--muted)]">Match 09 · Diana 9800</span>
+        </div>
+        <div className="rounded-[24px] bg-[var(--soft)] p-6 md:p-8">
+          <p className="max-w-2xl text-sm leading-6 text-[var(--muted)]">
+            Every move was ML-DSA-87 signed and settled on Diana. Verify each transaction on the explorer.
+          </p>
+          <div className="mt-6 grid gap-3 sm:grid-cols-2">
+            {PROOF_TXS.map((tx) => (
+              <a key={tx.label} href={`${EXPLORER}/tx/${tx.hash}`} target="_blank" rel="noreferrer" title={tx.hash} className="flex items-baseline justify-between gap-4 rounded-[16px] bg-[var(--bg)] px-4 py-3 transition-transform duration-200 hover:scale-[1.02]">
+                <span className="text-sm font-medium">{tx.label}</span>
+                <span className="mono text-xs text-[var(--muted)]">{short(tx.hash)}</span>
+              </a>
+            ))}
+          </div>
+          <div className="mt-6 border-t border-[color-mix(in_srgb,var(--ink)_12%,transparent)] pt-6">
+            <Row label="Contract" value={<a href={`${EXPLORER}/address/${ARENA_ADDRESS}`} target="_blank" rel="noreferrer" className="mono underline">{ARENA_ADDRESS}</a>} />
+          </div>
+        </div>
+      </section>
+
       <ActionPanel match={matches?.find((m) => m.status === 0) ?? matches?.find((m) => m.status === 1) ?? null} onDone={load} />
     </Shell>
   );
@@ -95,7 +121,7 @@ export function Lobby() {
 function Step({ n, title, text }: { n: string; title: string; text: string }) {
   return <div className="rounded-[24px] bg-[var(--soft)] p-5"><div className="mono text-[11px] uppercase tracking-[0.2em] text-[var(--muted)]">Step {n}</div><div className="mt-3 text-lg font-medium tracking-[-0.02em]">{title}</div><p className="mt-2 text-sm leading-6 text-[var(--muted)]">{text}</p></div>;
 }
-function Row({ label, value }: { label: string; value: string }) {
+function Row({ label, value }: { label: string; value: React.ReactNode }) {
   return <div className="flex items-baseline justify-between gap-4"><span className="text-[var(--muted)]">{label}</span><span className="mono text-xs text-right break-all">{value}</span></div>;
 }
 function LoadingBlock({ label }: { label: string }) {

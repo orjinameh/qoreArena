@@ -6,6 +6,14 @@ export const CHAIN_ID = 9800;
 export const MAX_CELLS = 16;
 export const ZERO: Hex = "0x0000000000000000000000000000000000000000";
 
+export const EXPLORER = "https://diana-explorer.qorechain.com";
+export const PROOF_TXS = [
+  { label: "Create", hash: "0x669bb863f90692c6fb717120fbc0364506ee818751557c962ac7b264dc495df2" as Hex },
+  { label: "Join", hash: "0x19a56205016fbc9637cd32c665005e25f591d6cb651bd9681b325d44f031eb36" as Hex },
+  { label: "Fire", hash: "0xa3620280499d6d5ba3601b666cffb4ff1269b94da8eed35724bfa6b63e69c6f0" as Hex },
+  { label: "Reveal", hash: "0x24a8b4d1569b774ca0e7a1b1126a2e3c5ab6727ef4400ccba7cb7715488ff70b" as Hex },
+];
+
 export const arenaAbi = [
   { type: "function", name: "nextMatchId", stateMutability: "view", inputs: [], outputs: [{ type: "uint256" }] },
   { type: "function", name: "matches", stateMutability: "view", inputs: [{ name: "", type: "uint256" }], outputs: [
