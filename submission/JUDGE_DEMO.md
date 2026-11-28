@@ -44,5 +44,5 @@ The **Make your move** panel signs PQC actions in-browser, so it needs a game ke
 ## 5. Supporting material
 
 - Cover: `submission/cover.png`
-- Demo video: uploaded link on the submission form
+- Demo video: https://youtu.be/brUpifVTpDc (~51 s, narrated: create → join → fire → reveal)
 - AI usage: `AI_USAGE.md`

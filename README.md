@@ -6,7 +6,7 @@ Two players hide a secret square, stake QOR, take turns firing, and prove hit/mi
 
 > Built for **QoreChain: Build Before QDay**.
 
-[Live app](https://qore-arena.vercel.app) · [Judge demo](./submission/JUDGE_DEMO.md) · [Live proof](./submission/PROOF.md) · [Demo video](./submission/demo.webm) · [Screenshots](#screenshots) · [Submission summary](./submission/SUBMISSION.md)
+[Live app](https://qore-arena.vercel.app) · [Judge demo](./submission/JUDGE_DEMO.md) · [Live proof](./submission/PROOF.md) · [Demo video (YouTube)](https://youtu.be/brUpifVTpDc) · [Screenshots](#screenshots) · [Submission summary](./submission/SUBMISSION.md)
 
 ---
 
