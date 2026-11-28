@@ -56,6 +56,7 @@ function loadAccount() {
           <p className="mono text-[11px] uppercase tracking-[0.28em] opacity-60">Play</p>
           <h2 className="mt-3 text-4xl font-medium leading-none tracking-[-0.04em]">Make your move.</h2>
           <p className="mt-4 max-w-xs text-sm leading-6 opacity-70">Connect your game key, sign your move in this browser, and we submit it to the match. Your keys stay here.</p>
+          <p className="mono mt-4 max-w-xs text-[11px] uppercase tracking-[0.16em] opacity-60">Developer/demo tool — not a player wallet. Requires a registered key and a funded relayer window.</p>
         </div>
         <div className="space-y-5 rounded-[24px] bg-[color-mix(in_srgb,var(--bg)_8%,transparent)] p-6">
           <div className="grid gap-4 md:grid-cols-2">

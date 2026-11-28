@@ -153,6 +153,7 @@ submission/           Hackathon proof, screenshots, demo, posts
 - UI displays real chain data only; empty/loading/error states are explicit.
 - Browser-entered keys stay in memory; relayer secrets stay in `.env`.
 - Relayer endpoint validates payload shape/types and returns friendly window/funds errors.
+- The in-browser **Make your move** panel is a developer/demo tool, not the player-facing wallet flow: it asks for a local game key and recovery code, requires a registered ML-DSA-87 key and an open funded relayer window, and keeps keys in memory only. Judges should use the read-only screens plus the demo video; a production player flow would use a wallet adapter.
 - Deploy contracts before opening a scoped EVM window (scoped windows refuse contract creation).
 
 ## Submission checklist

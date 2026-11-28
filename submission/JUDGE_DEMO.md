@@ -39,7 +39,7 @@ Full reproduction commands and test results are in `README.md` and `submission/P
 
 ## 4. Live moves
 
-The **Make your move** panel signs PQC actions in-browser, so it needs a game key whose ML-DSA-87 key is registered and whose relayer has an open scoped EVM window. Judges are not expected to supply keys; the narrated demo video covers create → join → fire → reveal end to end.
+The **Make your move** panel is a developer/demo tool, not the intended player wallet flow. It signs PQC actions in-browser, so it needs a game key whose ML-DSA-87 key is registered and whose relayer has an open scoped EVM window; that is why it asks you to paste a key and recovery code. Keys never leave browser memory. Judges are not expected to supply secrets — use the read-only screens and the narrated demo video, which covers create → join → fire → reveal end to end. A production player flow would use a wallet adapter instead of raw key entry.
 
 ## 5. Supporting material
 
